@@ -23,6 +23,7 @@ import ru.konovaloooov.fra.presentation.viewmodel.RestaurantsViewModel
 
 @Composable
 fun RestaurantsScreen(
+    onRestaurantClick: (Long) -> Unit,
     viewModel: RestaurantsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -32,6 +33,7 @@ fun RestaurantsScreen(
     } else {
         RestaurantsContent(
             restaurants = uiState.restaurants,
+            onRestaurantClick = onRestaurantClick,
         )
     }
 }
@@ -49,6 +51,7 @@ private fun EmptyRestaurantsContent() {
 @Composable
 private fun RestaurantsContent(
     restaurants: List<Restaurant>,
+    onRestaurantClick: (Long) -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -63,6 +66,9 @@ private fun RestaurantsContent(
         ) { restaurant ->
             RestaurantCard(
                 restaurant = restaurant,
+                onClick = {
+                    onRestaurantClick(restaurant.id)
+                },
             )
         }
     }
@@ -71,9 +77,11 @@ private fun RestaurantsContent(
 @Composable
 private fun RestaurantCard(
     restaurant: Restaurant,
+    onClick: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        onClick = onClick,
     ) {
         Column(
             modifier = Modifier.padding(16.dp),

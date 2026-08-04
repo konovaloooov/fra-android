@@ -12,6 +12,9 @@ import ru.konovaloooov.fra.presentation.ui.DiaryScreen
 import ru.konovaloooov.fra.presentation.ui.HomeScreen
 import ru.konovaloooov.fra.presentation.ui.ProfileScreen
 import ru.konovaloooov.fra.presentation.ui.RestaurantsScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import ru.konovaloooov.fra.presentation.ui.RecommendationsScreen
 
 @Composable
 fun FraApp() {
@@ -19,22 +22,28 @@ fun FraApp() {
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+    val showBottomBar = currentRoute in
+            AppDestination.bottomNavigationItems.map { destination ->
+                destination.route
+            }
 
     Scaffold(
         bottomBar = {
-            AppNavigationBar(
-                currentRoute = currentRoute,
-                onDestinationClick = { destination ->
-                    navController.navigate(destination.route) {
-                        popUpTo(AppDestination.Home.route) {
-                            saveState = true
-                        }
+            if (showBottomBar) {
+                AppNavigationBar(
+                    currentRoute = currentRoute,
+                    onDestinationClick = { destination ->
+                        navController.navigate(destination.route) {
+                            popUpTo(AppDestination.Home.route) {
+                                saveState = true
+                            }
 
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-            )
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
         },
     ) { innerPadding ->
         NavHost(
@@ -51,7 +60,28 @@ fun FraApp() {
             }
 
             composable(AppDestination.Restaurants.route) {
-                RestaurantsScreen()
+                RestaurantsScreen(
+                    onRestaurantClick = { restaurantId ->
+                        navController.navigate(
+                            AppDestination.Recommendations.createRoute(
+                                restaurantId = restaurantId,
+                            )
+                        )
+                    },
+                )
+            }
+
+            composable(
+                route = AppDestination.Recommendations.route,
+                arguments = listOf(
+                    navArgument(
+                        AppDestination.Recommendations.RESTAURANT_ID_ARGUMENT
+                    ) {
+                        type = NavType.LongType
+                    },
+                ),
+            ) {
+                RecommendationsScreen()
             }
 
             composable(AppDestination.Profile.route) {

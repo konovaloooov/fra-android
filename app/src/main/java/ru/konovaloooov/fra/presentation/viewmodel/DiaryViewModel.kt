@@ -15,25 +15,24 @@ class DiaryViewModel @Inject constructor(
     private val deleteDiaryEntryUseCase: DeleteDiaryEntryUseCase,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(
-        DiaryUiState(),
-    )
+    private val _uiState =
+        MutableStateFlow(DiaryUiState())
 
     val uiState: StateFlow<DiaryUiState> =
         _uiState.asStateFlow()
 
     init {
-        loadEntries()
+        refresh()
+    }
+
+    fun refresh() {
+        _uiState.value = DiaryUiState(
+            entries = getDiaryEntriesUseCase(),
+        )
     }
 
     fun deleteEntry(entryId: Long) {
         deleteDiaryEntryUseCase(entryId)
-        loadEntries()
-    }
-
-    private fun loadEntries() {
-        _uiState.value = DiaryUiState(
-            entries = getDiaryEntriesUseCase(),
-        )
+        refresh()
     }
 }

@@ -35,6 +35,18 @@ sealed class AppDestination(
         icon = Icons.Default.Person,
     )
 
+    data object Recommendations : AppDestination(
+        route = "recommendations/{restaurantId}",
+        title = "Рекомендации",
+        icon = Icons.Default.Restaurant,
+    ) {
+        const val RESTAURANT_ID_ARGUMENT = "restaurantId"
+
+        fun createRoute(restaurantId: Long): String {
+            return "recommendations/$restaurantId"
+        }
+    }
+
     companion object {
         val bottomNavigationItems = listOf(
             Home,
