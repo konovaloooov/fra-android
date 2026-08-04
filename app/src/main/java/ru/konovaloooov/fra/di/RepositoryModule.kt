@@ -1,0 +1,33 @@
+package ru.konovaloooov.fra.di
+import ru.konovaloooov.fra.data.repository.DiaryRepositoryImpl
+import ru.konovaloooov.fra.data.repository.NutritionProfileRepositoryImpl
+import ru.konovaloooov.fra.data.repository.RestaurantRepositoryImpl
+import ru.konovaloooov.fra.domain.repository.DiaryRepository
+import ru.konovaloooov.fra.domain.repository.NutritionProfileRepository
+import ru.konovaloooov.fra.domain.repository.RestaurantRepository
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+    @Binds
+    @Singleton
+    abstract fun bindNutritionProfileRepository(
+        implementation: NutritionProfileRepositoryImpl,
+    ): NutritionProfileRepository
+
+    @Binds
+    abstract fun bindRestaurantRepository(
+        implementation: RestaurantRepositoryImpl,
+    ): RestaurantRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindDiaryRepository(
+        implementation: DiaryRepositoryImpl,
+    ): DiaryRepository
+}
