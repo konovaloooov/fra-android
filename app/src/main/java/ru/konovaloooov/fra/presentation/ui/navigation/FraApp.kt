@@ -8,10 +8,10 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import ru.konovaloooov.fra.presentation.ui.diary.DiaryScreen
-import ru.konovaloooov.fra.presentation.ui.home.HomeScreen
-import ru.konovaloooov.fra.presentation.ui.profile.ProfileScreen
-import ru.konovaloooov.fra.presentation.ui.restaurants.RestaurantsScreen
+import ru.konovaloooov.fra.presentation.ui.DiaryScreen
+import ru.konovaloooov.fra.presentation.ui.HomeScreen
+import ru.konovaloooov.fra.presentation.ui.ProfileScreen
+import ru.konovaloooov.fra.presentation.ui.RestaurantsScreen
 
 @Composable
 fun FraApp() {
