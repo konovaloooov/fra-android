@@ -81,7 +81,9 @@ fun FraApp() {
                     },
                 ),
             ) {
-                RecommendationsScreen()
+                RecommendationsScreen(
+                    onBackClick = navController::navigateUp,
+                )
             }
 
             composable(AppDestination.Profile.route) {

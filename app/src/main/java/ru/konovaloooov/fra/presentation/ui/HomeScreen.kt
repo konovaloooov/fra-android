@@ -46,7 +46,6 @@ import ru.konovaloooov.fra.ui.theme.FraOrange
 import ru.konovaloooov.fra.ui.theme.FraProteinBlue
 import ru.konovaloooov.fra.ui.theme.FraFatRed
 import ru.konovaloooov.fra.ui.theme.FraTextBrown
-import java.util.Locale
 import kotlin.math.abs
 
 @Composable
@@ -332,13 +331,4 @@ private fun NutrientProgress(
 private fun progressOf(consumed: Double, target: Double): Float {
     if (!consumed.isFinite() || !target.isFinite() || target <= 0.0) return 0f
     return (consumed / target).toFloat().coerceIn(0f, 1f)
-}
-
-private fun formatNutrient(value: Double): String {
-    if (!value.isFinite()) return "0"
-    return if (value % 1.0 == 0.0) {
-        value.toLong().toString()
-    } else {
-        String.format(Locale.getDefault(), "%.1f", value)
-    }
 }
