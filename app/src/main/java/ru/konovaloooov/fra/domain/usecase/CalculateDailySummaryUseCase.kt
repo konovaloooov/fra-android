@@ -71,8 +71,7 @@ class CalculateDailySummaryUseCase @Inject constructor() {
         consumed: Nutrients,
     ): Nutrients {
         return Nutrients(
-            calories = (target.calories - consumed.calories)
-                .coerceAtLeast(0.0),
+            calories = target.calories - consumed.calories,
             proteins = (target.proteins - consumed.proteins)
                 .coerceAtLeast(0.0),
             fats = (target.fats - consumed.fats)

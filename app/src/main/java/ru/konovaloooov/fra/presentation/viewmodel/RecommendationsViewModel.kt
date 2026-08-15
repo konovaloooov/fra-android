@@ -68,6 +68,12 @@ class RecommendationsViewModel @Inject constructor(
         )
     }
 
+    fun onAddedMessageShown() {
+        _uiState.value = _uiState.value.copy(
+            lastAddedDishName = null,
+        )
+    }
+
     private fun loadRecommendations(
         lastAddedDishName: String? = null,
     ) {
