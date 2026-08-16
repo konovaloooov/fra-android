@@ -1,24 +1,23 @@
 package ru.konovaloooov.fra.presentation.viewmodel
+
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import ru.konovaloooov.fra.domain.usecase.GetRestaurantsUseCase
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import ru.konovaloooov.fra.domain.usecase.ObserveRestaurantsUseCase
 import ru.konovaloooov.fra.presentation.model.RestaurantsUiState
 import javax.inject.Inject
 
 @HiltViewModel
 class RestaurantsViewModel @Inject constructor(
-    getRestaurantsUseCase: GetRestaurantsUseCase,
+    observeRestaurantsUseCase: ObserveRestaurantsUseCase,
 ) : ViewModel() {
+    val uiState: StateFlow<RestaurantsUiState> = observeRestaurantsUseCase()
+        .map { RestaurantsUiState(restaurants = it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), RestaurantsUiState())
 
-    private val _uiState = MutableStateFlow(
-        RestaurantsUiState(
-            restaurants = getRestaurantsUseCase(),
-        ),
-    )
-
-    val uiState: StateFlow<RestaurantsUiState> =
-        _uiState.asStateFlow()
+    private companion object { const val STOP_TIMEOUT_MILLIS = 5_000L }
 }
