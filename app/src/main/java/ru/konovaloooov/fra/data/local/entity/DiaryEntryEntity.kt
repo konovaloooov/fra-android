@@ -1,0 +1,25 @@
+package ru.konovaloooov.fra.data.local.entity
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(
+    tableName = "diary_entries",
+    foreignKeys = [
+        ForeignKey(
+            entity = DishEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["dishId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("dishId")],
+)
+data class DiaryEntryEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val dishId: Long,
+    val mealType: String,
+    val portionCount: Int,
+)

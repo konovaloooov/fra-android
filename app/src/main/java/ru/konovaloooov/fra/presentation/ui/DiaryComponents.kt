@@ -22,30 +22,17 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.konovaloooov.fra.domain.model.DailySummary
 import ru.konovaloooov.fra.domain.model.DiaryEntry
 import ru.konovaloooov.fra.domain.model.MealType
-import ru.konovaloooov.fra.presentation.viewmodel.DiaryViewModel
 import ru.konovaloooov.fra.ui.theme.FraFatRed
 import ru.konovaloooov.fra.ui.theme.FraGreen
 import ru.konovaloooov.fra.ui.theme.FraGreenContainer
@@ -156,8 +143,8 @@ private fun DiarySummaryCard(summary: DailySummary) {
             )
             Text(
                 text = "Б ${formatNutrient(summary.consumed.proteins)} г  •  " +
-                    "Ж ${formatNutrient(summary.consumed.fats)} г  •  " +
-                    "У ${formatNutrient(summary.consumed.carbs)} г",
+                        "Ж ${formatNutrient(summary.consumed.fats)} г  •  " +
+                        "У ${formatNutrient(summary.consumed.carbs)} г",
                 style = MaterialTheme.typography.bodyMedium,
                 color = FraTextBrown.copy(alpha = 0.75f),
             )
@@ -235,9 +222,9 @@ private fun DiaryEntryCard(
                 )
                 Text(
                     text = "${formatNutrient(nutrients.calories * portionCount)} ккал  •  " +
-                        "Б ${formatNutrient(nutrients.proteins * portionCount)} г  •  " +
-                        "Ж ${formatNutrient(nutrients.fats * portionCount)} г  •  " +
-                        "У ${formatNutrient(nutrients.carbs * portionCount)} г",
+                            "Б ${formatNutrient(nutrients.proteins * portionCount)} г  •  " +
+                            "Ж ${formatNutrient(nutrients.fats * portionCount)} г  •  " +
+                            "У ${formatNutrient(nutrients.carbs * portionCount)} г",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
