@@ -11,6 +11,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ru.konovaloooov.fra.presentation.components.ErrorState
+import ru.konovaloooov.fra.presentation.components.LoadingState
+import ru.konovaloooov.fra.presentation.model.RecommendationsUiState
 import ru.konovaloooov.fra.presentation.viewmodel.RecommendationsViewModel
 import ru.konovaloooov.fra.ui.theme.FraHomeBackground
 
@@ -20,10 +23,11 @@ fun RecommendationsScreen(
     viewModel: RecommendationsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val lastAddedDishName by viewModel.lastAddedDishName.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(uiState.lastAddedDishName) {
-        if (uiState.lastAddedDishName != null) {
+    LaunchedEffect(lastAddedDishName) {
+        if (lastAddedDishName != null) {
             snackbarHostState.showSnackbar("Блюдо добавлено в дневник")
             viewModel.onAddedMessageShown()
         }
@@ -33,32 +37,28 @@ fun RecommendationsScreen(
         containerColor = FraHomeBackground,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
     ) { innerPadding ->
-        when {
-            uiState.restaurant == null -> MessageContent(
-                modifier = Modifier.padding(innerPadding),
-                title = "Ресторан не найден",
-                description = "Возможно, он больше недоступен.",
-                onBackClick = onBackClick,
+        when (val state = uiState) {
+            RecommendationsUiState.Loading -> LoadingState(Modifier.padding(innerPadding))
+            RecommendationsUiState.RestaurantNotFound -> MessageContent(
+                Modifier.padding(innerPadding), "Ресторан не найден",
+                "Возможно, он больше недоступен.", onBackClick,
             )
-            uiState.isProfileRequired -> MessageContent(
-                modifier = Modifier.padding(innerPadding),
-                title = "Профиль питания не настроен",
-                description = "Создайте профиль",
-                onBackClick = onBackClick,
+            RecommendationsUiState.NoProfile -> MessageContent(
+                Modifier.padding(innerPadding), "Профиль питания не настроен",
+                "Создайте профиль", onBackClick,
             )
-            uiState.recommendations.isEmpty() -> MessageContent(
-                modifier = Modifier.padding(innerPadding),
-                title = "Подходящих рекомендаций пока нет",
-                description = "В этом ресторане пока нет блюд",
-                onBackClick = onBackClick,
+            RecommendationsUiState.Empty -> MessageContent(
+                Modifier.padding(innerPadding), "Подходящих рекомендаций пока нет",
+                "В этом ресторане пока нет блюд", onBackClick,
             )
-            else -> RecommendationsContent(
+            is RecommendationsUiState.Content -> RecommendationsContent(
                 modifier = Modifier.padding(innerPadding),
-                restaurantName = uiState.restaurant?.name.orEmpty(),
-                recommendations = uiState.recommendations,
+                restaurantName = state.restaurant.name,
+                recommendations = state.recommendations,
                 onBackClick = onBackClick,
                 onAddToDiary = viewModel::addToDiary,
             )
+            is RecommendationsUiState.Error -> ErrorState(state.message, Modifier.padding(innerPadding))
         }
     }
 }

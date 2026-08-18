@@ -143,8 +143,8 @@ private fun DiarySummaryCard(summary: DailySummary) {
             )
             Text(
                 text = "Б ${formatNutrient(summary.consumed.proteins)} г  •  " +
-                        "Ж ${formatNutrient(summary.consumed.fats)} г  •  " +
-                        "У ${formatNutrient(summary.consumed.carbs)} г",
+                    "Ж ${formatNutrient(summary.consumed.fats)} г  •  " +
+                    "У ${formatNutrient(summary.consumed.carbs)} г",
                 style = MaterialTheme.typography.bodyMedium,
                 color = FraTextBrown.copy(alpha = 0.75f),
             )
@@ -222,9 +222,9 @@ private fun DiaryEntryCard(
                 )
                 Text(
                     text = "${formatNutrient(nutrients.calories * portionCount)} ккал  •  " +
-                            "Б ${formatNutrient(nutrients.proteins * portionCount)} г  •  " +
-                            "Ж ${formatNutrient(nutrients.fats * portionCount)} г  •  " +
-                            "У ${formatNutrient(nutrients.carbs * portionCount)} г",
+                        "Б ${formatNutrient(nutrients.proteins * portionCount)} г  •  " +
+                        "Ж ${formatNutrient(nutrients.fats * portionCount)} г  •  " +
+                        "У ${formatNutrient(nutrients.carbs * portionCount)} г",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -24,8 +25,9 @@ class ProfileViewModel @Inject constructor(
     private val saveNutritionProfileUseCase: SaveNutritionProfileUseCase,
 ) : ViewModel() {
     val uiState: StateFlow<ProfileUiState> = observeNutritionProfileUseCase()
-        .map { ProfileUiState(profile = it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ProfileUiState())
+        .map { profile -> if (profile == null) ProfileUiState.Empty else ProfileUiState.Content(profile) }
+        .catch { emit(ProfileUiState.Error("Не удалось загрузить профиль")) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ProfileUiState.Loading)
 
     fun createDemoProfile() {
         val profile = NutritionProfile(

@@ -6,6 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -23,30 +25,27 @@ class DiaryViewModel @Inject constructor(
     observeNutritionProfileUseCase: ObserveNutritionProfileUseCase,
     private val calculateDailySummaryUseCase: CalculateDailySummaryUseCase,
 ) : ViewModel() {
-    private val showDeletionMessage = MutableStateFlow(false)
+    private val _showDeletionMessage = MutableStateFlow(false)
+    val showDeletionMessage: StateFlow<Boolean> = _showDeletionMessage.asStateFlow()
 
     val uiState: StateFlow<DiaryUiState> = combine(
-        observeDiaryEntriesUseCase(), observeNutritionProfileUseCase(), showDeletionMessage,
-    ) { entries, profile, isDeletionMessageShown ->
-        DiaryUiState(
-            entries = entries,
-            dailySummary = profile?.let { calculateDailySummaryUseCase(it.dailyTarget, entries) },
-            showDeletionMessage = isDeletionMessageShown,
-        )
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
-        initialValue = DiaryUiState(),
-    )
+        observeDiaryEntriesUseCase(), observeNutritionProfileUseCase(),
+    ) { entries, profile ->
+        val summary = profile?.let { calculateDailySummaryUseCase(it.dailyTarget, entries) }
+        if (entries.isEmpty()) DiaryUiState.Empty(summary)
+        else DiaryUiState.Content(entries, summary)
+    }
+        .catch { emit(DiaryUiState.Error("Не удалось загрузить дневник")) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), DiaryUiState.Loading)
 
     fun deleteEntry(entryId: Long) {
         viewModelScope.launch {
             deleteDiaryEntryUseCase(entryId)
-            showDeletionMessage.value = true
+            _showDeletionMessage.value = true
         }
     }
 
-    fun onDeletionMessageShown() { showDeletionMessage.value = false }
+    fun onDeletionMessageShown() { _showDeletionMessage.value = false }
 
     private companion object { const val STOP_TIMEOUT_MILLIS = 5_000L }
 }
