@@ -70,9 +70,8 @@ class RecommendationsViewModel @Inject constructor(
 
     fun addToDiary(dish: Dish) {
         viewModelScope.launch {
-            val nextEntryId = (diaryEntries.value.maxOfOrNull { it.id } ?: 0L) + 1L
             addDiaryEntryUseCase(
-                DiaryEntry(nextEntryId, dish, MealType.LUNCH, portionCount = 1),
+                DiaryEntry(id = 0, dish = dish, mealType = MealType.LUNCH, portionCount = 1),
             )
             lastAddedDishName.value = dish.name
         }

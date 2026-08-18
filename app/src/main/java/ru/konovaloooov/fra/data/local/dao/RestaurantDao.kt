@@ -8,6 +8,9 @@ import ru.konovaloooov.fra.data.local.entity.RestaurantEntity
 
 @Dao
 interface RestaurantDao {
+    @Query("SELECT COUNT(*) FROM restaurants")
+    suspend fun count(): Int
+
     @Query("SELECT * FROM restaurants ORDER BY name")
     fun observeRestaurants(): Flow<List<RestaurantEntity>>
 

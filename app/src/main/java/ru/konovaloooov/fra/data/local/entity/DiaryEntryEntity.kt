@@ -12,7 +12,7 @@ import androidx.room.PrimaryKey
             entity = DishEntity::class,
             parentColumns = ["id"],
             childColumns = ["dishId"],
-            onDelete = ForeignKey.CASCADE,
+            onDelete = ForeignKey.NO_ACTION,
         ),
     ],
     indices = [Index("dishId")],

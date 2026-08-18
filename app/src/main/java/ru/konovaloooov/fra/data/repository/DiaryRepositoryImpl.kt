@@ -1,24 +1,27 @@
 package ru.konovaloooov.fra.data.repository
+
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.map
+import ru.konovaloooov.fra.data.local.dao.DiaryEntryDao
+import ru.konovaloooov.fra.data.local.mapper.toDomain
+import ru.konovaloooov.fra.data.local.mapper.toEntity
 import ru.konovaloooov.fra.domain.model.DiaryEntry
 import ru.konovaloooov.fra.domain.repository.DiaryRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class DiaryRepositoryImpl @Inject constructor() : DiaryRepository {
-    private val entries = MutableStateFlow<List<DiaryEntry>>(emptyList())
-
-    override fun observeEntries(): Flow<List<DiaryEntry>> = entries.asStateFlow()
+class DiaryRepositoryImpl @Inject constructor(
+    private val diaryEntryDao: DiaryEntryDao,
+) : DiaryRepository {
+    override fun observeEntries(): Flow<List<DiaryEntry>> =
+        diaryEntryDao.observeEntries().map { entries -> entries.map { it.toDomain() } }
 
     override suspend fun addEntry(entry: DiaryEntry) {
-        entries.update { current -> current + entry }
+        diaryEntryDao.insert(entry.toEntity())
     }
 
     override suspend fun deleteEntry(entryId: Long) {
-        entries.update { current -> current.filterNot { it.id == entryId } }
+        diaryEntryDao.deleteById(entryId)
     }
 }
