@@ -19,10 +19,10 @@ import ru.konovaloooov.fra.domain.model.MealType
 import ru.konovaloooov.fra.domain.usecase.AddDiaryEntryUseCase
 import ru.konovaloooov.fra.domain.usecase.CalculateDailySummaryUseCase
 import ru.konovaloooov.fra.domain.usecase.GetRecommendationsUseCase
-import ru.konovaloooov.fra.domain.usecase.ObserveDiaryEntriesUseCase
 import ru.konovaloooov.fra.domain.usecase.ObserveDishesByRestaurantUseCase
 import ru.konovaloooov.fra.domain.usecase.ObserveNutritionProfileUseCase
 import ru.konovaloooov.fra.domain.usecase.ObserveRestaurantByIdUseCase
+import ru.konovaloooov.fra.domain.usecase.ObserveTodayDiaryEntriesUseCase
 import ru.konovaloooov.fra.presentation.model.RecommendationsUiEvent
 import ru.konovaloooov.fra.presentation.model.RecommendationsUiState
 import ru.konovaloooov.fra.presentation.ui.navigation.AppDestination
@@ -34,7 +34,7 @@ class RecommendationsViewModel @Inject constructor(
     observeRestaurantByIdUseCase: ObserveRestaurantByIdUseCase,
     observeDishesByRestaurantUseCase: ObserveDishesByRestaurantUseCase,
     observeNutritionProfileUseCase: ObserveNutritionProfileUseCase,
-    observeDiaryEntriesUseCase: ObserveDiaryEntriesUseCase,
+    observeTodayDiaryEntriesUseCase: ObserveTodayDiaryEntriesUseCase,
     private val addDiaryEntryUseCase: AddDiaryEntryUseCase,
     private val calculateDailySummaryUseCase: CalculateDailySummaryUseCase,
     private val getRecommendationsUseCase: GetRecommendationsUseCase,
@@ -44,7 +44,7 @@ class RecommendationsViewModel @Inject constructor(
     )
     private val _events = MutableSharedFlow<RecommendationsUiEvent>()
     val events = _events.asSharedFlow()
-    private val diaryEntries = observeDiaryEntriesUseCase().stateIn(
+    private val diaryEntries = observeTodayDiaryEntriesUseCase().stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList(),
     )
 
@@ -74,7 +74,13 @@ class RecommendationsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 addDiaryEntryUseCase(
-                    DiaryEntry(id = 0, dish = dish, mealType = MealType.LUNCH, portionCount = 1),
+                    DiaryEntry(
+                        id = 0,
+                        dish = dish,
+                        mealType = MealType.LUNCH,
+                        portionCount = 1,
+                        consumedAt = System.currentTimeMillis(),
+                    ),
                 )
             } catch (exception: Exception) {
                 if (exception is CancellationException) throw exception

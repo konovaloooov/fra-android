@@ -6,11 +6,11 @@ import javax.inject.Inject
 
 class AddDiaryEntryUseCase @Inject constructor(
     private val repository: DiaryRepository,
-) {
-    suspend operator fun invoke(entry: DiaryEntry) {
-        require(entry.portionCount > 0) {
-            "Количество порций должно быть больше 0"
+    ) {
+        suspend operator fun invoke(entry: DiaryEntry) {
+            require(entry.portionCount > 0) {
+                "Количество порций должно быть больше 0"
+            }
+            repository.addEntry(entry)
         }
-        repository.addEntry(entry)
-    }
 }

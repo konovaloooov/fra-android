@@ -1,5 +1,6 @@
 package ru.konovaloooov.fra.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -22,4 +23,5 @@ data class DiaryEntryEntity(
     val dishId: Long,
     val mealType: String,
     val portionCount: Int,
+    @ColumnInfo(defaultValue = "0") val consumedAt: Long,
 )

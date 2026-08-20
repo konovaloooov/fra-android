@@ -21,6 +21,7 @@ abstract class RepositoryModule {
     ): NutritionProfileRepository
 
     @Binds
+    @Singleton
     abstract fun bindRestaurantRepository(
         implementation: RestaurantRepositoryImpl,
     ): RestaurantRepository

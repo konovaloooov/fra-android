@@ -10,6 +10,7 @@ fun DiaryEntryWithDish.toDomain(): DiaryEntry = DiaryEntry(
     dish = dish.toDomain(),
     mealType = MealType.entries.firstOrNull { it.name == entry.mealType } ?: MealType.SNACK,
     portionCount = entry.portionCount,
+    consumedAt = entry.consumedAt,
 )
 
 fun DiaryEntry.toEntity(): DiaryEntryEntity = DiaryEntryEntity(
@@ -17,4 +18,5 @@ fun DiaryEntry.toEntity(): DiaryEntryEntity = DiaryEntryEntity(
     dishId = dish.id,
     mealType = mealType.name,
     portionCount = portionCount,
+    consumedAt = consumedAt,
 )

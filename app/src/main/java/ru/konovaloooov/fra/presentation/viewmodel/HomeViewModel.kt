@@ -9,19 +9,19 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import ru.konovaloooov.fra.domain.usecase.CalculateDailySummaryUseCase
-import ru.konovaloooov.fra.domain.usecase.ObserveDiaryEntriesUseCase
 import ru.konovaloooov.fra.domain.usecase.ObserveNutritionProfileUseCase
+import ru.konovaloooov.fra.domain.usecase.ObserveTodayDiaryEntriesUseCase
 import ru.konovaloooov.fra.presentation.model.HomeUiState
 import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     observeNutritionProfileUseCase: ObserveNutritionProfileUseCase,
-    observeDiaryEntriesUseCase: ObserveDiaryEntriesUseCase,
+    observeTodayDiaryEntriesUseCase: ObserveTodayDiaryEntriesUseCase,
     private val calculateDailySummaryUseCase: CalculateDailySummaryUseCase,
 ) : ViewModel() {
     val uiState: StateFlow<HomeUiState> = combine(
-        observeNutritionProfileUseCase(), observeDiaryEntriesUseCase(),
+        observeNutritionProfileUseCase(), observeTodayDiaryEntriesUseCase(),
     ) { profile, entries ->
         if (profile == null) HomeUiState.NoProfile
         else HomeUiState.Content(calculateDailySummaryUseCase(profile.dailyTarget, entries))

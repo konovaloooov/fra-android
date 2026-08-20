@@ -18,7 +18,7 @@ import ru.konovaloooov.fra.data.local.entity.RestaurantEntity
         DishEntity::class,
         DiaryEntryEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class FraDatabase : RoomDatabase() {

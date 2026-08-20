@@ -4,8 +4,8 @@ import javax.inject.Inject
 
 class DeleteDiaryEntryUseCase @Inject constructor(
     private val repository: DiaryRepository,
-) {
-    suspend operator fun invoke(entryId: Long) {
-        repository.deleteEntry(entryId)
-    }
+    ) {
+        suspend operator fun invoke(entryId: Long) {
+            repository.deleteEntry(entryId)
+        }
 }

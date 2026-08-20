@@ -11,8 +11,21 @@ import ru.konovaloooov.fra.data.local.relation.DiaryEntryWithDish
 @Dao
 interface DiaryEntryDao {
     @Transaction
-    @Query("SELECT * FROM diary_entries ORDER BY id DESC")
+    @Query("SELECT * FROM diary_entries ORDER BY consumedAt DESC, id DESC")
     fun observeEntries(): Flow<List<DiaryEntryWithDish>>
+
+    @Transaction
+    @Query(
+        """
+        SELECT * FROM diary_entries
+        WHERE consumedAt >= :startInclusive AND consumedAt < :endExclusive
+        ORDER BY consumedAt DESC, id DESC
+        """,
+    )
+    fun observeEntriesBetween(
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Flow<List<DiaryEntryWithDish>>
 
     @Insert
     suspend fun insert(entry: DiaryEntryEntity): Long

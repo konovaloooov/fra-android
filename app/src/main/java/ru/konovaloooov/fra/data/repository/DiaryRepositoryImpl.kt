@@ -17,6 +17,13 @@ class DiaryRepositoryImpl @Inject constructor(
     override fun observeEntries(): Flow<List<DiaryEntry>> =
         diaryEntryDao.observeEntries().map { entries -> entries.map { it.toDomain() } }
 
+    override fun observeEntriesBetween(
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Flow<List<DiaryEntry>> =
+        diaryEntryDao.observeEntriesBetween(startInclusive, endExclusive)
+            .map { entries -> entries.map { it.toDomain() } }
+
     override suspend fun addEntry(entry: DiaryEntry) {
         diaryEntryDao.insert(entry.toEntity())
     }
