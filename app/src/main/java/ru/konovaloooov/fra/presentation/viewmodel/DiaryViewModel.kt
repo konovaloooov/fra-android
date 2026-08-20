@@ -3,10 +3,11 @@ package ru.konovaloooov.fra.presentation.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -15,6 +16,7 @@ import ru.konovaloooov.fra.domain.usecase.CalculateDailySummaryUseCase
 import ru.konovaloooov.fra.domain.usecase.DeleteDiaryEntryUseCase
 import ru.konovaloooov.fra.domain.usecase.ObserveDiaryEntriesUseCase
 import ru.konovaloooov.fra.domain.usecase.ObserveNutritionProfileUseCase
+import ru.konovaloooov.fra.presentation.model.DiaryUiEvent
 import ru.konovaloooov.fra.presentation.model.DiaryUiState
 import javax.inject.Inject
 
@@ -25,8 +27,8 @@ class DiaryViewModel @Inject constructor(
     observeNutritionProfileUseCase: ObserveNutritionProfileUseCase,
     private val calculateDailySummaryUseCase: CalculateDailySummaryUseCase,
 ) : ViewModel() {
-    private val _showDeletionMessage = MutableStateFlow(false)
-    val showDeletionMessage: StateFlow<Boolean> = _showDeletionMessage.asStateFlow()
+    private val _events = MutableSharedFlow<DiaryUiEvent>()
+    val events = _events.asSharedFlow()
 
     val uiState: StateFlow<DiaryUiState> = combine(
         observeDiaryEntriesUseCase(), observeNutritionProfileUseCase(),
@@ -40,12 +42,16 @@ class DiaryViewModel @Inject constructor(
 
     fun deleteEntry(entryId: Long) {
         viewModelScope.launch {
-            deleteDiaryEntryUseCase(entryId)
-            _showDeletionMessage.value = true
+            try {
+                deleteDiaryEntryUseCase(entryId)
+            } catch (exception: Exception) {
+                if (exception is CancellationException) throw exception
+                _events.emit(DiaryUiEvent.Error("Не удалось удалить запись"))
+                return@launch
+            }
+            _events.emit(DiaryUiEvent.EntryDeleted)
         }
     }
-
-    fun onDeletionMessageShown() { _showDeletionMessage.value = false }
 
     private companion object { const val STOP_TIMEOUT_MILLIS = 5_000L }
 }

@@ -4,10 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -22,6 +23,7 @@ import ru.konovaloooov.fra.domain.usecase.ObserveDiaryEntriesUseCase
 import ru.konovaloooov.fra.domain.usecase.ObserveDishesByRestaurantUseCase
 import ru.konovaloooov.fra.domain.usecase.ObserveNutritionProfileUseCase
 import ru.konovaloooov.fra.domain.usecase.ObserveRestaurantByIdUseCase
+import ru.konovaloooov.fra.presentation.model.RecommendationsUiEvent
 import ru.konovaloooov.fra.presentation.model.RecommendationsUiState
 import ru.konovaloooov.fra.presentation.ui.navigation.AppDestination
 import javax.inject.Inject
@@ -40,8 +42,8 @@ class RecommendationsViewModel @Inject constructor(
     private val restaurantId: Long = checkNotNull(
         savedStateHandle[AppDestination.Recommendations.RESTAURANT_ID_ARGUMENT],
     )
-    private val _lastAddedDishName = MutableStateFlow<String?>(null)
-    val lastAddedDishName: StateFlow<String?> = _lastAddedDishName.asStateFlow()
+    private val _events = MutableSharedFlow<RecommendationsUiEvent>()
+    val events = _events.asSharedFlow()
     private val diaryEntries = observeDiaryEntriesUseCase().stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList(),
     )
@@ -70,14 +72,18 @@ class RecommendationsViewModel @Inject constructor(
 
     fun addToDiary(dish: Dish) {
         viewModelScope.launch {
-            addDiaryEntryUseCase(
-                DiaryEntry(id = 0, dish = dish, mealType = MealType.LUNCH, portionCount = 1),
-            )
-            _lastAddedDishName.value = dish.name
+            try {
+                addDiaryEntryUseCase(
+                    DiaryEntry(id = 0, dish = dish, mealType = MealType.LUNCH, portionCount = 1),
+                )
+            } catch (exception: Exception) {
+                if (exception is CancellationException) throw exception
+                _events.emit(RecommendationsUiEvent.Error("Не удалось добавить блюдо"))
+                return@launch
+            }
+            _events.emit(RecommendationsUiEvent.DishAdded(dish.name))
         }
     }
-
-    fun onAddedMessageShown() { _lastAddedDishName.value = null }
 
     private companion object { const val STOP_TIMEOUT_MILLIS = 5_000L }
 }
