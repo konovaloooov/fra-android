@@ -4,14 +4,14 @@ import android.app.Application
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import ru.konovaloooov.fra.data.local.DatabaseSeeder
 import ru.konovaloooov.fra.di.ApplicationScope
+import ru.konovaloooov.fra.domain.sync.CatalogSyncCoordinator
 import javax.inject.Inject
 
 @HiltAndroidApp
 class FraApplication : Application() {
     @Inject
-    lateinit var databaseSeeder: DatabaseSeeder
+    lateinit var catalogSyncCoordinator: CatalogSyncCoordinator
 
     @Inject
     @ApplicationScope
@@ -19,6 +19,6 @@ class FraApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        applicationScope.launch { databaseSeeder.seedIfNeeded() }
+        applicationScope.launch { catalogSyncCoordinator.sync() }
     }
 }

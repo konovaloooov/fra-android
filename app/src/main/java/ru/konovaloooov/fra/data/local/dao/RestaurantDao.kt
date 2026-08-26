@@ -8,13 +8,10 @@ import ru.konovaloooov.fra.data.local.entity.RestaurantEntity
 
 @Dao
 interface RestaurantDao {
-    @Query("SELECT COUNT(*) FROM restaurants")
-    suspend fun count(): Int
-
-    @Query("SELECT * FROM restaurants ORDER BY name")
+    @Query("SELECT * FROM restaurants WHERE isActive = 1 ORDER BY name")
     fun observeRestaurants(): Flow<List<RestaurantEntity>>
 
-    @Query("SELECT * FROM restaurants WHERE id = :id LIMIT 1")
+    @Query("SELECT * FROM restaurants WHERE id = :id AND isActive = 1 LIMIT 1")
     fun observeRestaurantById(id: Long): Flow<RestaurantEntity?>
 
     @Upsert
@@ -22,4 +19,10 @@ interface RestaurantDao {
 
     @Upsert
     suspend fun upsertAll(restaurants: List<RestaurantEntity>)
+
+    @Query("UPDATE restaurants SET isActive = 0 WHERE id NOT IN (:activeIds)")
+    suspend fun markInactiveExcept(activeIds: List<Long>)
+
+    @Query("UPDATE restaurants SET isActive = 0")
+    suspend fun markAllInactive()
 }

@@ -1,6 +1,7 @@
 package ru.konovaloooov.fra.data.remote
 
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Source
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.tasks.await
@@ -13,22 +14,24 @@ class CatalogRemoteDataSource @Inject constructor(
 ) {
     suspend fun getRestaurants(): List<RestaurantRemoteDto> =
         firestore.collection(RESTAURANTS_COLLECTION)
-            .get()
+            .get(Source.SERVER)
             .await()
             .documents
             .map { document ->
-                document.toObject(RestaurantRemoteDto::class.java)
+                val dto = document.toObject(RestaurantRemoteDto::class.java)
                     ?: error("Restaurant document ${document.id} could not be parsed")
+                dto.copy(id = document.id)
             }
 
     suspend fun getDishes(): List<DishRemoteDto> =
         firestore.collection(DISHES_COLLECTION)
-            .get()
+            .get(Source.SERVER)
             .await()
             .documents
             .map { document ->
-                document.toObject(DishRemoteDto::class.java)
+                val dto = document.toObject(DishRemoteDto::class.java)
                     ?: error("Dish document ${document.id} could not be parsed")
+                dto.copy(id = document.id)
             }
 
     private companion object {
