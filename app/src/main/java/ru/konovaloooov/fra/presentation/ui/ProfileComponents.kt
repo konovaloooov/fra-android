@@ -46,7 +46,11 @@ internal fun ProfileFormContent(
     onTargetCarbsChanged: (String) -> Unit,
     onCalculateTarget: () -> Unit,
     onSave: () -> Unit,
+    isLoggingOut: Boolean,
+    onLogout: () -> Unit,
 ) {
+    val isBusy = state.isSaving || isLoggingOut
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -145,7 +149,7 @@ internal fun ProfileFormContent(
         )
         OutlinedButton(
             onClick = onCalculateTarget,
-            enabled = !state.isSaving,
+            enabled = !isBusy,
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
             Text("Рассчитать норму")
@@ -153,7 +157,7 @@ internal fun ProfileFormContent(
 
         Button(
             onClick = onSave,
-            enabled = !state.isSaving,
+            enabled = !isBusy,
             modifier = Modifier.fillMaxWidth().height(52.dp),
         ) {
             if (state.isSaving) {
@@ -166,6 +170,23 @@ internal fun ProfileFormContent(
                 Text("Сохранение…")
             } else {
                 Text("Сохранить профиль")
+            }
+        }
+
+        OutlinedButton(
+            onClick = onLogout,
+            enabled = !isBusy,
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+        ) {
+            if (isLoggingOut) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(22.dp),
+                    strokeWidth = 2.dp,
+                )
+                Spacer(modifier = Modifier.size(10.dp))
+                Text("Выход…")
+            } else {
+                Text("Выйти из аккаунта")
             }
         }
     }

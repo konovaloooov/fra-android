@@ -13,4 +13,7 @@ interface NutritionProfileDao {
 
     @Upsert
     suspend fun upsert(profile: NutritionProfileEntity)
+
+    @Query("DELETE FROM nutrition_profile")
+    suspend fun deleteAll()
 }

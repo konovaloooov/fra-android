@@ -22,6 +22,7 @@ import ru.konovaloooov.fra.domain.model.Nutrients
 import ru.konovaloooov.fra.domain.model.NutritionGoal
 import ru.konovaloooov.fra.domain.model.NutritionProfile
 import ru.konovaloooov.fra.domain.usecase.CalculateDailyTargetUseCase
+import ru.konovaloooov.fra.domain.usecase.LogoutAndClearLocalDataUseCase
 import ru.konovaloooov.fra.domain.usecase.ObserveNutritionProfileUseCase
 import ru.konovaloooov.fra.domain.usecase.SaveNutritionProfileUseCase
 import ru.konovaloooov.fra.presentation.model.ProfileFormState
@@ -36,11 +37,14 @@ class ProfileViewModel @Inject constructor(
     observeNutritionProfileUseCase: ObserveNutritionProfileUseCase,
     private val saveNutritionProfileUseCase: SaveNutritionProfileUseCase,
     private val calculateDailyTargetUseCase: CalculateDailyTargetUseCase,
+    private val logoutAndClearLocalDataUseCase: LogoutAndClearLocalDataUseCase,
 ) : ViewModel() {
     private val _events = MutableSharedFlow<ProfileUiEvent>()
     val events = _events.asSharedFlow()
     private val _formState = MutableStateFlow(ProfileFormState())
     val formState = _formState.asStateFlow()
+    private val _isLoggingOut = MutableStateFlow(false)
+    val isLoggingOut = _isLoggingOut.asStateFlow()
     private var isFormInitialized = false
 
     val uiState: StateFlow<ProfileUiState> = observeNutritionProfileUseCase()
@@ -117,7 +121,7 @@ class ProfileViewModel @Inject constructor(
 
     fun onCalculateTargetClicked() {
         val form = _formState.value
-        if (form.isSaving) return
+        if (form.isSaving || _isLoggingOut.value) return
 
         val (inputs, errors) = validateProfileInputs(form)
         if (inputs == null) {
@@ -151,7 +155,7 @@ class ProfileViewModel @Inject constructor(
 
     fun saveProfile() {
         val form = _formState.value
-        if (form.isSaving) return
+        if (form.isSaving || _isLoggingOut.value) return
 
         val (inputs, profileErrors) = validateProfileInputs(form)
         val targetCalories = form.targetCalories.trim().toIntOrNull()
@@ -219,6 +223,23 @@ class ProfileViewModel @Inject constructor(
                 _events.emit(ProfileUiEvent.Error("Не удалось сохранить профиль"))
             } finally {
                 _formState.update { it.copy(isSaving = false) }
+            }
+        }
+    }
+
+    fun logout() {
+        if (_isLoggingOut.value || _formState.value.isSaving) return
+
+        _isLoggingOut.value = true
+        viewModelScope.launch {
+            try {
+                logoutAndClearLocalDataUseCase()
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (exception: Exception) {
+                _events.emit(ProfileUiEvent.Error("Не удалось выйти из аккаунта"))
+            } finally {
+                _isLoggingOut.value = false
             }
         }
     }
