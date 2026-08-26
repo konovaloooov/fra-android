@@ -11,6 +11,10 @@ data class ProfileFormState(
     val weight: String = "",
     val activityLevel: ActivityLevel = ActivityLevel.MEDIUM,
     val goal: NutritionGoal = NutritionGoal.MAINTAIN_WEIGHT,
+    val targetCalories: String = "",
+    val targetProteins: String = "",
+    val targetFats: String = "",
+    val targetCarbs: String = "",
     val isSaving: Boolean = false,
     val validationErrors: ProfileValidationErrors = ProfileValidationErrors(),
 )
@@ -19,4 +23,8 @@ data class ProfileValidationErrors(
     val age: String? = null,
     val height: String? = null,
     val weight: String? = null,
+    val targetCalories: String? = null,
+    val targetProteins: String? = null,
+    val targetFats: String? = null,
+    val targetCarbs: String? = null,
 )

@@ -21,6 +21,7 @@ import ru.konovaloooov.fra.domain.model.Gender
 import ru.konovaloooov.fra.domain.model.Nutrients
 import ru.konovaloooov.fra.domain.model.NutritionGoal
 import ru.konovaloooov.fra.domain.model.NutritionProfile
+import ru.konovaloooov.fra.domain.usecase.CalculateDailyTargetUseCase
 import ru.konovaloooov.fra.domain.usecase.ObserveNutritionProfileUseCase
 import ru.konovaloooov.fra.domain.usecase.SaveNutritionProfileUseCase
 import ru.konovaloooov.fra.presentation.model.ProfileFormState
@@ -28,12 +29,13 @@ import ru.konovaloooov.fra.presentation.model.ProfileUiEvent
 import ru.konovaloooov.fra.presentation.model.ProfileUiState
 import ru.konovaloooov.fra.presentation.model.ProfileValidationErrors
 import javax.inject.Inject
-import kotlin.math.round
+import kotlin.math.roundToInt
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     observeNutritionProfileUseCase: ObserveNutritionProfileUseCase,
     private val saveNutritionProfileUseCase: SaveNutritionProfileUseCase,
+    private val calculateDailyTargetUseCase: CalculateDailyTargetUseCase,
 ) : ViewModel() {
     private val _events = MutableSharedFlow<ProfileUiEvent>()
     val events = _events.asSharedFlow()
@@ -77,52 +79,135 @@ class ProfileViewModel @Inject constructor(
         _formState.update { it.copy(goal = goal) }
     }
 
+    fun onTargetCaloriesChanged(targetCalories: String) {
+        _formState.update {
+            it.copy(
+                targetCalories = targetCalories,
+                validationErrors = it.validationErrors.copy(targetCalories = null),
+            )
+        }
+    }
+
+    fun onTargetProteinsChanged(targetProteins: String) {
+        _formState.update {
+            it.copy(
+                targetProteins = targetProteins,
+                validationErrors = it.validationErrors.copy(targetProteins = null),
+            )
+        }
+    }
+
+    fun onTargetFatsChanged(targetFats: String) {
+        _formState.update {
+            it.copy(
+                targetFats = targetFats,
+                validationErrors = it.validationErrors.copy(targetFats = null),
+            )
+        }
+    }
+
+    fun onTargetCarbsChanged(targetCarbs: String) {
+        _formState.update {
+            it.copy(
+                targetCarbs = targetCarbs,
+                validationErrors = it.validationErrors.copy(targetCarbs = null),
+            )
+        }
+    }
+
+    fun onCalculateTargetClicked() {
+        val form = _formState.value
+        if (form.isSaving) return
+
+        val (inputs, errors) = validateProfileInputs(form)
+        if (inputs == null) {
+            _formState.update { it.copy(validationErrors = errors) }
+            return
+        }
+
+        val target = calculateDailyTargetUseCase(
+            gender = form.gender,
+            age = inputs.age,
+            height = inputs.height,
+            weight = inputs.weight,
+            activityLevel = form.activityLevel,
+            goal = form.goal,
+        )
+        _formState.update {
+            it.copy(
+                targetCalories = target.calories.toEditableTarget(),
+                targetProteins = target.proteins.toEditableTarget(),
+                targetFats = target.fats.toEditableTarget(),
+                targetCarbs = target.carbs.toEditableTarget(),
+                validationErrors = errors.copy(
+                    targetCalories = null,
+                    targetProteins = null,
+                    targetFats = null,
+                    targetCarbs = null,
+                ),
+            )
+        }
+    }
+
     fun saveProfile() {
         val form = _formState.value
         if (form.isSaving) return
 
-        val age = form.age.trim().toIntOrNull()
-        val height = form.height.trim().toIntOrNull()
-        val weight = form.weight.trim().replace(',', '.').toDoubleOrNull()
-        val errors = ProfileValidationErrors(
-            age = when {
-                form.age.isBlank() -> "Введите возраст"
-                age == null || age !in MIN_AGE..MAX_AGE ->
-                    "Допустимый возраст: $MIN_AGE–$MAX_AGE лет"
-                else -> null
-            },
-            height = when {
-                form.height.isBlank() -> "Введите рост"
-                height == null || height !in MIN_HEIGHT..MAX_HEIGHT ->
-                    "Допустимый рост: $MIN_HEIGHT–$MAX_HEIGHT см"
-                else -> null
-            },
-            weight = when {
-                form.weight.isBlank() -> "Введите вес"
-                weight == null || weight !in MIN_WEIGHT..MAX_WEIGHT ->
-                    "Допустимый вес: ${MIN_WEIGHT.toInt()}–${MAX_WEIGHT.toInt()} кг"
-                else -> null
-            },
+        val (inputs, profileErrors) = validateProfileInputs(form)
+        val targetCalories = form.targetCalories.trim().toIntOrNull()
+        val targetProteins = form.targetProteins.trim().toIntOrNull()
+        val targetFats = form.targetFats.trim().toIntOrNull()
+        val targetCarbs = form.targetCarbs.trim().toIntOrNull()
+        val errors = profileErrors.copy(
+            targetCalories = targetError(
+                value = targetCalories,
+                rawValue = form.targetCalories,
+                range = MIN_TARGET_CALORIES..MAX_TARGET_CALORIES,
+                emptyMessage = "Введите калорийность",
+                rangeMessage = "Допустимо: $MIN_TARGET_CALORIES–$MAX_TARGET_CALORIES ккал",
+            ),
+            targetProteins = targetError(
+                value = targetProteins,
+                rawValue = form.targetProteins,
+                range = MIN_TARGET_PROTEINS..MAX_TARGET_PROTEINS,
+                emptyMessage = "Введите количество белков",
+                rangeMessage = "Допустимо: $MIN_TARGET_PROTEINS–$MAX_TARGET_PROTEINS г",
+            ),
+            targetFats = targetError(
+                value = targetFats,
+                rawValue = form.targetFats,
+                range = MIN_TARGET_FATS..MAX_TARGET_FATS,
+                emptyMessage = "Введите количество жиров",
+                rangeMessage = "Допустимо: $MIN_TARGET_FATS–$MAX_TARGET_FATS г",
+            ),
+            targetCarbs = targetError(
+                value = targetCarbs,
+                rawValue = form.targetCarbs,
+                range = MIN_TARGET_CARBS..MAX_TARGET_CARBS,
+                emptyMessage = "Введите количество углеводов",
+                rangeMessage = "Допустимо: $MIN_TARGET_CARBS–$MAX_TARGET_CARBS г",
+            ),
         )
-        if (errors.hasErrors() || age == null || height == null || weight == null) {
+        if (
+            errors.hasErrors() || inputs == null || targetCalories == null ||
+            targetProteins == null || targetFats == null || targetCarbs == null
+        ) {
             _formState.update { it.copy(validationErrors = errors) }
             return
         }
 
         val profile = NutritionProfile(
             gender = form.gender,
-            age = age,
-            height = height,
-            weight = weight,
+            age = inputs.age,
+            height = inputs.height,
+            weight = inputs.weight,
             activityLevel = form.activityLevel,
             goal = form.goal,
-            dailyTarget = calculateTemporaryDailyTarget(
-                gender = form.gender,
-                age = age,
-                height = height,
-                weight = weight,
-                activityLevel = form.activityLevel,
-                goal = form.goal,
+            dailyTarget = Nutrients(
+                calories = targetCalories.toDouble(),
+                proteins = targetProteins.toDouble(),
+                fats = targetFats.toDouble(),
+                carbs = targetCarbs.toDouble(),
             ),
         )
         _formState.update { it.copy(isSaving = true, validationErrors = errors) }
@@ -150,47 +235,78 @@ class ProfileViewModel @Inject constructor(
             weight = profile.weight.toString(),
             activityLevel = profile.activityLevel,
             goal = profile.goal,
+            targetCalories = profile.dailyTarget.calories.toEditableTarget(),
+            targetProteins = profile.dailyTarget.proteins.toEditableTarget(),
+            targetFats = profile.dailyTarget.fats.toEditableTarget(),
+            targetCarbs = profile.dailyTarget.carbs.toEditableTarget(),
         )
     }
 
-    private fun calculateTemporaryDailyTarget(
-        gender: Gender,
-        age: Int,
-        height: Int,
-        weight: Double,
-        activityLevel: ActivityLevel,
-        goal: NutritionGoal,
-    ): Nutrients {
-        val basalCalories = 10 * weight + 6.25 * height - 5 * age + when (gender) {
-            Gender.MALE -> 5
-            Gender.FEMALE -> -161
-        }
-        val activityMultiplier = when (activityLevel) {
-            ActivityLevel.LOW -> 1.2
-            ActivityLevel.MEDIUM -> 1.55
-            ActivityLevel.HIGH -> 1.725
-        }
-        val goalAdjustment = when (goal) {
-            NutritionGoal.LOSE_WEIGHT -> -300.0
-            NutritionGoal.MAINTAIN_WEIGHT -> 0.0
-            NutritionGoal.GAIN_WEIGHT -> 300.0
-        }
-        val calories = (basalCalories * activityMultiplier + goalAdjustment).coerceAtLeast(1_200.0)
-        val proteins = weight * 1.6
-        val fats = weight * 0.8
-        val carbs = ((calories - proteins * 4 - fats * 9) / 4).coerceAtLeast(0.0)
-        return Nutrients(
-            calories = calories.roundToOneDecimal(),
-            proteins = proteins.roundToOneDecimal(),
-            fats = fats.roundToOneDecimal(),
-            carbs = carbs.roundToOneDecimal(),
+    private fun validateProfileInputs(
+        form: ProfileFormState,
+    ): Pair<ValidatedProfileInputs?, ProfileValidationErrors> {
+        val age = form.age.trim().toIntOrNull()
+        val height = form.height.trim().toIntOrNull()
+        val weight = form.weight.trim().replace(',', '.').toDoubleOrNull()
+        val errors = form.validationErrors.copy(
+            age = when {
+                form.age.isBlank() -> "Введите возраст"
+                age == null || age !in MIN_AGE..MAX_AGE ->
+                    "Допустимый возраст: $MIN_AGE–$MAX_AGE лет"
+                else -> null
+            },
+            height = when {
+                form.height.isBlank() -> "Введите рост"
+                height == null || height !in MIN_HEIGHT..MAX_HEIGHT ->
+                    "Допустимый рост: $MIN_HEIGHT–$MAX_HEIGHT см"
+                else -> null
+            },
+            weight = when {
+                form.weight.isBlank() -> "Введите вес"
+                weight == null || weight !in MIN_WEIGHT..MAX_WEIGHT ->
+                    "Допустимый вес: ${MIN_WEIGHT.toInt()}–${MAX_WEIGHT.toInt()} кг"
+                else -> null
+            },
         )
+        val inputs = if (
+            errors.age == null && errors.height == null && errors.weight == null &&
+            age != null && height != null && weight != null
+        ) {
+            ValidatedProfileInputs(
+                age = age,
+                height = height,
+                weight = weight,
+            )
+        } else {
+            null
+        }
+        return inputs to errors
+    }
+
+    private fun targetError(
+        value: Int?,
+        rawValue: String,
+        range: IntRange,
+        emptyMessage: String,
+        rangeMessage: String,
+    ): String? = when {
+        rawValue.isBlank() -> emptyMessage
+        value == null || value !in range -> rangeMessage
+        else -> null
     }
 
     private fun ProfileValidationErrors.hasErrors(): Boolean =
-        age != null || height != null || weight != null
+        age != null || height != null || weight != null ||
+            targetCalories != null || targetProteins != null ||
+            targetFats != null || targetCarbs != null
 
-    private fun Double.roundToOneDecimal(): Double = round(this * 10) / 10
+    private fun Double.toEditableTarget(): String = roundToInt().toString()
+
+    private data class ValidatedProfileInputs(
+        val age: Int,
+        val height: Int,
+        val weight: Double,
+    )
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L
@@ -200,5 +316,13 @@ class ProfileViewModel @Inject constructor(
         const val MAX_HEIGHT = 230
         const val MIN_WEIGHT = 30.0
         const val MAX_WEIGHT = 300.0
+        const val MIN_TARGET_CALORIES = 800
+        const val MAX_TARGET_CALORIES = 6_000
+        const val MIN_TARGET_PROTEINS = 0
+        const val MAX_TARGET_PROTEINS = 400
+        const val MIN_TARGET_FATS = 0
+        const val MAX_TARGET_FATS = 300
+        const val MIN_TARGET_CARBS = 0
+        const val MAX_TARGET_CARBS = 800
     }
 }

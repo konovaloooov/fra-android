@@ -49,6 +49,11 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
                 onWeightChanged = viewModel::onWeightChanged,
                 onActivityLevelChanged = viewModel::onActivityLevelChanged,
                 onGoalChanged = viewModel::onGoalChanged,
+                onTargetCaloriesChanged = viewModel::onTargetCaloriesChanged,
+                onTargetProteinsChanged = viewModel::onTargetProteinsChanged,
+                onTargetFatsChanged = viewModel::onTargetFatsChanged,
+                onTargetCarbsChanged = viewModel::onTargetCarbsChanged,
+                onCalculateTarget = viewModel::onCalculateTargetClicked,
                 onSave = viewModel::saveProfile,
             )
             is ProfileUiState.Error -> ErrorState(message = state.message)

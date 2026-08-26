@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +40,11 @@ internal fun ProfileFormContent(
     onWeightChanged: (String) -> Unit,
     onActivityLevelChanged: (ActivityLevel) -> Unit,
     onGoalChanged: (NutritionGoal) -> Unit,
+    onTargetCaloriesChanged: (String) -> Unit,
+    onTargetProteinsChanged: (String) -> Unit,
+    onTargetFatsChanged: (String) -> Unit,
+    onTargetCarbsChanged: (String) -> Unit,
+    onCalculateTarget: () -> Unit,
     onSave: () -> Unit,
 ) {
     Column(
@@ -99,6 +105,52 @@ internal fun ProfileFormContent(
             onSelected = onGoalChanged,
         )
 
+        Text(
+            text = "Дневная норма КБЖУ",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+        )
+        ProfileNumberField(
+            value = state.targetCalories,
+            onValueChange = onTargetCaloriesChanged,
+            label = "Калории",
+            error = state.validationErrors.targetCalories,
+            keyboardType = KeyboardType.Number,
+        )
+        ProfileNumberField(
+            value = state.targetProteins,
+            onValueChange = onTargetProteinsChanged,
+            label = "Белки, г",
+            error = state.validationErrors.targetProteins,
+            keyboardType = KeyboardType.Number,
+        )
+        ProfileNumberField(
+            value = state.targetFats,
+            onValueChange = onTargetFatsChanged,
+            label = "Жиры, г",
+            error = state.validationErrors.targetFats,
+            keyboardType = KeyboardType.Number,
+        )
+        ProfileNumberField(
+            value = state.targetCarbs,
+            onValueChange = onTargetCarbsChanged,
+            label = "Углеводы, г",
+            error = state.validationErrors.targetCarbs,
+            keyboardType = KeyboardType.Number,
+        )
+        Text(
+            text = "Рассчитанные значения можно изменить вручную.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        OutlinedButton(
+            onClick = onCalculateTarget,
+            enabled = !state.isSaving,
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+        ) {
+            Text("Рассчитать норму")
+        }
+
         Button(
             onClick = onSave,
             enabled = !state.isSaving,
@@ -113,7 +165,7 @@ internal fun ProfileFormContent(
                 Spacer(modifier = Modifier.size(10.dp))
                 Text("Сохранение…")
             } else {
-                Text("Сохранить")
+                Text("Сохранить профиль")
             }
         }
     }
