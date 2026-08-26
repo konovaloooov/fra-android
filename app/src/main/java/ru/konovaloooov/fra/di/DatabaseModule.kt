@@ -13,6 +13,7 @@ import ru.konovaloooov.fra.data.local.dao.NutritionProfileDao
 import ru.konovaloooov.fra.data.local.dao.RestaurantDao
 import ru.konovaloooov.fra.data.local.database.FraDatabase
 import ru.konovaloooov.fra.data.local.database.MIGRATION_1_2
+import ru.konovaloooov.fra.data.local.database.MIGRATION_2_3
 import javax.inject.Singleton
 
 @Module
@@ -22,7 +23,7 @@ object DatabaseModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): FraDatabase =
         Room.databaseBuilder(context, FraDatabase::class.java, "fra_database")
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
 
     @Provides

@@ -8,7 +8,11 @@ import ru.konovaloooov.fra.data.local.entity.DishEntity
 
 @Dao
 interface DishDao {
-    @Query("SELECT * FROM dishes WHERE restaurantId = :restaurantId ORDER BY name")
+    @Query(
+        "SELECT * FROM dishes " +
+            "WHERE restaurantId = :restaurantId AND isActive = 1 " +
+            "ORDER BY name",
+    )
     fun observeByRestaurant(restaurantId: Long): Flow<List<DishEntity>>
 
     @Upsert
@@ -16,4 +20,10 @@ interface DishDao {
 
     @Upsert
     suspend fun upsertAll(dishes: List<DishEntity>)
+
+    @Query("UPDATE dishes SET isActive = 0 WHERE id NOT IN (:activeIds)")
+    suspend fun markInactiveExcept(activeIds: List<Long>)
+
+    @Query("UPDATE dishes SET isActive = 0")
+    suspend fun markAllInactive()
 }

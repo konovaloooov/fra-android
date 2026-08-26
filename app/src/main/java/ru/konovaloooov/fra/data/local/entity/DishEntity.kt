@@ -1,5 +1,6 @@
 package ru.konovaloooov.fra.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -25,4 +26,5 @@ data class DishEntity(
     val proteins: Double,
     val fats: Double,
     val carbs: Double,
+    @ColumnInfo(defaultValue = "1") val isActive: Boolean = true,
 )

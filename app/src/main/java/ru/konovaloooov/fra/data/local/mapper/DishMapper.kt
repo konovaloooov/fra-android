@@ -24,4 +24,5 @@ fun Dish.toEntity(): DishEntity = DishEntity(
     proteins = nutrients.proteins,
     fats = nutrients.fats,
     carbs = nutrients.carbs,
+    isActive = true,
 )

@@ -13,4 +13,5 @@ fun Restaurant.toEntity(): RestaurantEntity = RestaurantEntity(
     id = id,
     name = name,
     cuisine = cuisine,
+    isActive = true,
 )
