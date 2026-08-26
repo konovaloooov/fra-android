@@ -6,7 +6,7 @@ import javax.inject.Inject
 class SaveNutritionProfileUseCase @Inject constructor(
     private val repository: NutritionProfileRepository,
     ) {
-        operator fun invoke(profile: NutritionProfile) {
+        suspend operator fun invoke(profile: NutritionProfile) {
             repository.saveProfile(profile)
         }
 }

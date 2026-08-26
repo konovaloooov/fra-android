@@ -1,11 +1,12 @@
 package ru.konovaloooov.fra.domain.repository
+import kotlinx.coroutines.flow.Flow
 import ru.konovaloooov.fra.domain.model.Dish
 import ru.konovaloooov.fra.domain.model.Restaurant
 
 interface RestaurantRepository {
-    fun getRestaurants(): List<Restaurant>
+    fun observeRestaurants(): Flow<List<Restaurant>>
 
-    fun getRestaurantById(id: Long): Restaurant?
+    fun observeRestaurantById(id: Long): Flow<Restaurant?>
 
-    fun getDishesByRestaurant(restaurantId: Long): List<Dish>
+    fun observeDishesByRestaurant(restaurantId: Long): Flow<List<Dish>>
 }

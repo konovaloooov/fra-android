@@ -5,4 +5,5 @@ data class DiaryEntry(
     val dish: Dish,
     val mealType: MealType,
     val portionCount: Int,
+    val consumedAt: Long,
 )

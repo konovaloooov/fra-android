@@ -1,10 +1,16 @@
 package ru.konovaloooov.fra.domain.repository
+import kotlinx.coroutines.flow.Flow
 import ru.konovaloooov.fra.domain.model.DiaryEntry
 
 interface DiaryRepository {
-    fun getEntries(): List<DiaryEntry>
+    fun observeEntries(): Flow<List<DiaryEntry>>
 
-    fun addEntry(entry: DiaryEntry)
+    fun observeEntriesBetween(
+        startInclusive: Long,
+        endExclusive: Long,
+    ): Flow<List<DiaryEntry>>
 
-    fun deleteEntry(entryId: Long)
+    suspend fun addEntry(entry: DiaryEntry)
+
+    suspend fun deleteEntry(entryId: Long)
 }

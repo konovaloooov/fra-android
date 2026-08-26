@@ -1,24 +1,27 @@
 package ru.konovaloooov.fra.data.repository
-import ru.konovaloooov.fra.data.source.TestDataSource
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import ru.konovaloooov.fra.data.local.dao.DishDao
+import ru.konovaloooov.fra.data.local.dao.RestaurantDao
+import ru.konovaloooov.fra.data.local.mapper.toDomain
 import ru.konovaloooov.fra.domain.model.Dish
 import ru.konovaloooov.fra.domain.model.Restaurant
 import ru.konovaloooov.fra.domain.repository.RestaurantRepository
 import javax.inject.Inject
+import javax.inject.Singleton
 
-class RestaurantRepositoryImpl @Inject constructor() : RestaurantRepository {
-    override fun getRestaurants(): List<Restaurant> {
-        return TestDataSource.restaurants
-    }
+@Singleton
+class RestaurantRepositoryImpl @Inject constructor(
+    private val restaurantDao: RestaurantDao,
+    private val dishDao: DishDao,
+) : RestaurantRepository {
+    override fun observeRestaurants(): Flow<List<Restaurant>> =
+        restaurantDao.observeRestaurants().map { entities -> entities.map { it.toDomain() } }
 
-    override fun getRestaurantById(id: Long): Restaurant? {
-        return TestDataSource.restaurants.find { restaurant ->
-            restaurant.id == id
-        }
-    }
+    override fun observeRestaurantById(id: Long): Flow<Restaurant?> =
+        restaurantDao.observeRestaurantById(id).map { it?.toDomain() }
 
-    override fun getDishesByRestaurant(restaurantId: Long): List<Dish> {
-        return TestDataSource.dishes.filter { dish ->
-            dish.restaurantId == restaurantId
-        }
-    }
+    override fun observeDishesByRestaurant(restaurantId: Long): Flow<List<Dish>> =
+        dishDao.observeByRestaurant(restaurantId).map { entities -> entities.map { it.toDomain() } }
 }
