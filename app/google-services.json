@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "4158395724",
+    "project_id": "fra1-9553a",
+    "storage_bucket": "fra1-9553a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:4158395724:android:e58192c129f679df8e2be9",
+        "android_client_info": {
+          "package_name": "ru.konovaloooov.fra"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDx-Zebd3P_3h_jRR2YIuYWGIMscXZyweE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
