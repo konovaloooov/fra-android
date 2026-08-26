@@ -32,4 +32,7 @@ interface DiaryEntryDao {
 
     @Query("DELETE FROM diary_entries WHERE id = :entryId")
     suspend fun deleteById(entryId: Long)
+
+    @Query("DELETE FROM diary_entries")
+    suspend fun deleteAll()
 }
