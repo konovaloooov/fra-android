@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -32,7 +33,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import ru.konovaloooov.fra.domain.model.DailySummary
 import ru.konovaloooov.fra.domain.model.DiaryEntry
-import ru.konovaloooov.fra.domain.model.MealType
 import ru.konovaloooov.fra.ui.theme.FraFatRed
 import ru.konovaloooov.fra.ui.theme.FraGreen
 import ru.konovaloooov.fra.ui.theme.FraGreenContainer
@@ -46,11 +46,6 @@ internal fun DiaryContent(
     dailySummary: DailySummary?,
     onDeleteEntry: (Long) -> Unit,
 ) {
-    val mealSections = MealType.entries.mapNotNull { mealType ->
-        val mealEntries = entries.filter { entry -> entry.mealType == mealType }
-        if (mealEntries.isEmpty()) null else mealType to mealEntries
-    }
-
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
@@ -96,23 +91,14 @@ internal fun DiaryContent(
         if (entries.isEmpty()) {
             item { EmptyDiaryContent() }
         } else {
-            mealSections.forEach { (mealType, mealEntries) ->
-                item(key = mealType.name) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(
-                            text = mealType.displayName(),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = FraTextBrown,
-                        )
-                        mealEntries.forEach { entry ->
-                            DiaryEntryCard(
-                                entry = entry,
-                                onDelete = { onDeleteEntry(entry.id) },
-                            )
-                        }
-                    }
-                }
+            items(
+                items = entries,
+                key = DiaryEntry::id,
+            ) { entry ->
+                DiaryEntryCard(
+                    entry = entry,
+                    onDelete = { onDeleteEntry(entry.id) },
+                )
             }
         }
     }
@@ -237,15 +223,6 @@ private fun DiaryEntryCard(
                 )
             }
         }
-    }
-}
-
-private fun MealType.displayName(): String {
-    return when (this) {
-        MealType.BREAKFAST -> "Завтрак"
-        MealType.LUNCH -> "Обед"
-        MealType.DINNER -> "Ужин"
-        MealType.SNACK -> "Перекус"
     }
 }
 

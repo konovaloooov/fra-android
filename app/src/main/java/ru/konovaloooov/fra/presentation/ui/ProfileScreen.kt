@@ -1,5 +1,6 @@
 package ru.konovaloooov.fra.presentation.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHost
@@ -25,6 +26,7 @@ import ru.konovaloooov.fra.presentation.components.LoadingState
 import ru.konovaloooov.fra.presentation.model.ProfileUiEvent
 import ru.konovaloooov.fra.presentation.model.ProfileUiState
 import ru.konovaloooov.fra.presentation.viewmodel.ProfileViewModel
+import ru.konovaloooov.fra.ui.theme.FraHomeBackground
 
 @Composable
 fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
@@ -45,7 +47,7 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize().background(FraHomeBackground)) {
         when (val state = uiState) {
             ProfileUiState.Loading -> LoadingState()
             ProfileUiState.Empty, is ProfileUiState.Content -> ProfileFormContent(

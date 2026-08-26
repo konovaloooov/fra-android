@@ -67,8 +67,6 @@ fun LoginScreen(
     modifier: Modifier = Modifier,
 ) {
     AuthFormContent(
-        title = "С возвращением",
-        subtitle = "Войдите, чтобы продолжить следить за своим рационом",
         submitLabel = "Войти",
         switchPrompt = "Нет аккаунта?",
         switchLabel = "Регистрация",
@@ -94,8 +92,6 @@ fun RegisterScreen(
     modifier: Modifier = Modifier,
 ) {
     AuthFormContent(
-        title = "Создайте аккаунт",
-        subtitle = "Сохраняйте дневник питания и получайте персональные рекомендации",
         submitLabel = "Создать аккаунт",
         switchPrompt = "Уже есть аккаунт?",
         switchLabel = "Войти",
@@ -112,8 +108,6 @@ fun RegisterScreen(
 
 @Composable
 private fun AuthFormContent(
-    title: String,
-    subtitle: String,
     submitLabel: String,
     switchPrompt: String,
     switchLabel: String,
@@ -165,11 +159,6 @@ private fun AuthFormContent(
                     fontWeight = FontWeight.Bold,
                     color = FraTextBrown,
                 )
-                Text(
-                    text = "Питание в вашем ритме",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 Spacer(modifier = Modifier.height(28.dp))
 
                 Card(
@@ -181,20 +170,6 @@ private fun AuthFormContent(
                     elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
                 ) {
                     Column(modifier = Modifier.padding(20.dp)) {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = FraTextBrown,
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(modifier = Modifier.height(22.dp))
-
                         OutlinedTextField(
                             value = state.email,
                             onValueChange = onEmailChanged,
