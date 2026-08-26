@@ -24,6 +24,7 @@ import ru.konovaloooov.fra.presentation.viewmodel.ProfileViewModel
 @Composable
 fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val formState by viewModel.formState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -40,8 +41,16 @@ fun ProfileScreen(viewModel: ProfileViewModel = hiltViewModel()) {
     Box(modifier = Modifier.fillMaxSize()) {
         when (val state = uiState) {
             ProfileUiState.Loading -> LoadingState()
-            ProfileUiState.Empty -> EmptyProfileContent(viewModel::createDemoProfile)
-            is ProfileUiState.Content -> ProfileContent(profile = state.profile)
+            ProfileUiState.Empty, is ProfileUiState.Content -> ProfileFormContent(
+                state = formState,
+                onGenderChanged = viewModel::onGenderChanged,
+                onAgeChanged = viewModel::onAgeChanged,
+                onHeightChanged = viewModel::onHeightChanged,
+                onWeightChanged = viewModel::onWeightChanged,
+                onActivityLevelChanged = viewModel::onActivityLevelChanged,
+                onGoalChanged = viewModel::onGoalChanged,
+                onSave = viewModel::saveProfile,
+            )
             is ProfileUiState.Error -> ErrorState(message = state.message)
         }
         SnackbarHost(
