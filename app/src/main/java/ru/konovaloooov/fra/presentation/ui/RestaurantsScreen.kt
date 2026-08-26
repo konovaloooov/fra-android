@@ -1,5 +1,6 @@
 package ru.konovaloooov.fra.presentation.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -15,11 +16,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import ru.konovaloooov.fra.presentation.components.ErrorState
-import ru.konovaloooov.fra.presentation.components.LoadingState
 import ru.konovaloooov.fra.presentation.model.RestaurantsUiEvent
 import ru.konovaloooov.fra.presentation.model.RestaurantsUiState
 import ru.konovaloooov.fra.presentation.viewmodel.RestaurantsViewModel
+import ru.konovaloooov.fra.ui.theme.FraHomeBackground
 
 @Composable
 fun RestaurantsScreen(
@@ -46,14 +46,24 @@ fun RestaurantsScreen(
         }
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbarHostState) }) { innerPadding ->
+    Scaffold(
+        containerColor = FraHomeBackground,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+    ) { innerPadding ->
+        val contentModifier = Modifier
+            .background(FraHomeBackground)
+            .padding(innerPadding)
         when (val state = uiState) {
-            RestaurantsUiState.Loading -> LoadingState(Modifier.padding(innerPadding))
-            RestaurantsUiState.Empty -> EmptyRestaurantsContent()
-            is RestaurantsUiState.Content -> RestaurantsContent(state.restaurants, onRestaurantClick)
-            is RestaurantsUiState.Error -> ErrorState(
+            RestaurantsUiState.Loading -> RestaurantsLoadingContent(contentModifier)
+            RestaurantsUiState.Empty -> EmptyRestaurantsContent(contentModifier)
+            is RestaurantsUiState.Content -> RestaurantsContent(
+                modifier = contentModifier,
+                restaurants = state.restaurants,
+                onRestaurantClick = onRestaurantClick,
+            )
+            is RestaurantsUiState.Error -> RestaurantsErrorContent(
                 message = state.message,
-                modifier = Modifier.padding(innerPadding),
+                modifier = contentModifier,
                 onRetry = viewModel::retrySync,
             )
         }
